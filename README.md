@@ -19,8 +19,10 @@ median of the last 7 daily counts, so a spike day cannot inflate it.
 Predicted 30-day visits are `30 * level * exp(16 * slope * R²)` (slope
 capped at 0.25/day), multiplied by a quality factor from the favorites
 share and the average session length — games people favorite and stay in
-keep growing longer. Fresh launches (3 or fewer days with visits) have no
-trend to fit, so they are judged on their favorites share alone.
+keep growing longer. Fresh launches (3 or fewer days with visits) are
+deliberately not picked: with one to three daily counts there is no
+trend to fit, and on the practice snapshots they proved unpredictable
+and displaced steady growers.
 
 Games are ranked by predicted-30-days / visits-still-needed and kept
 while that ratio is at least 0.5. How many to list depends on the week

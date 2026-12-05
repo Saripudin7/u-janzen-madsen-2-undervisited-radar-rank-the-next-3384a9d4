@@ -19,9 +19,11 @@ Approach, fitted on the kit's 12 public practice snapshots:
   with the slope capped at 0.25/day.  Quality (favorites share and
   session length) multiplies the prediction: games people favorite and
   stay in keep growing longer.
-* Brand-new games (3 or fewer days with visits) have no usable slope,
-  so they are scored from their favorites share instead: a launch
-  people favorite heavily is the only early signal they will take off.
+* Fresh launches (3 or fewer days with visits) are deliberately not
+  picked: with one to three daily counts there is no trend to fit, and
+  on the practice snapshots scoring them from their favorites share
+  displaced steady growers and lowered the total score, so they stay
+  out of the list.
 * Games are ranked by predicted-30-days / visits-still-needed and
   only kept while that ratio is at least 0.5.
 * How many to list depends on the week the snapshot comes from, read
@@ -107,11 +109,10 @@ def game_ratio(game):
     if level <= 0.0:
         return 0.0
     fav_share = (game.get("favorites") or 0) / visits if visits > 0 else 0.0
-    nonzero_days = sum(1 for v in daily if v > 0)
-    if nonzero_days <= 3:
-        # A fresh launch: no trend to fit, judge it on favorites alone.
-        mult = 1.0 + 30.0 * max(fav_share - 0.04, 0.0)
-        return 30.0 * level * mult / need
+    # Fresh launches (3 or fewer days with visits) have no usable trend
+    # and their level above is 0, so they score 0 here and stay out:
+    # on the practice snapshots they proved unpredictable and picking
+    # them displaced steady growers.
     slope, r2 = log_slope_r2(daily)
     if slope <= 0.0:
         return 30.0 * level * 0.9 / need
